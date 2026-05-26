@@ -46,9 +46,9 @@ export function Footer() {
             <FooterList
               links={[
                 { href: "/products", label: "Collection" },
+                { href: "/sale", label: "Sale" },
                 { href: "/products?category=oud", label: "Oud" },
                 { href: "/products?category=floral", label: "Floral" },
-                { href: "/products?category=amber", label: "Amber" },
               ]}
             />
           </div>

@@ -5,6 +5,7 @@ import {
   buildProductWhere,
   paginate,
   parseProductSearchParams,
+  PRODUCT_VARIANT_CARD_SELECT,
   sortProducts,
 } from "@/lib/products";
 
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   const all = await prisma.product.findMany({
     where,
     include: {
-      variants: { select: { price: true, stock: true } },
+      variants: { select: PRODUCT_VARIANT_CARD_SELECT },
       category: { select: { name: true, slug: true } },
     },
   });

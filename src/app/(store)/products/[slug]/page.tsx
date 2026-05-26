@@ -87,7 +87,9 @@ export default async function ProductDetailPage({
         NOT: { id: product.id },
       },
       include: {
-        variants: { select: { price: true, stock: true } },
+        variants: {
+          select: { price: true, stock: true, compareAtPrice: true },
+        },
         category: { select: { name: true } },
       },
       take: 4,
@@ -179,6 +181,7 @@ export default async function ProductDetailPage({
                 id: v.id,
                 size: v.size,
                 price: v.price,
+                compareAtPrice: v.compareAtPrice,
                 stock: v.stock,
               }))}
               isAuthenticated={Boolean(userId)}

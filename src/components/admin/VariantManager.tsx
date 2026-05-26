@@ -36,7 +36,13 @@ export function VariantManager({
         variant="outline"
         size="sm"
         onClick={() =>
-          append({ size: "", priceSLE: "" as unknown as number, stock: 0, sku: "" })
+          append({
+            size: "",
+            priceSLE: "" as unknown as number,
+            compareAtPriceSLE: "" as unknown as number,
+            stock: 0,
+            sku: "",
+          })
         }
       >
         <Plus className="size-4" /> Add variant
@@ -60,15 +66,15 @@ function VariantRow({
 
   return (
     <div className="grid grid-cols-12 gap-3 rounded-md border border-border bg-white p-3 items-start">
-      <Field label="Size" className="col-span-3" error={errors?.size?.message}>
+      <Field label="Size" className="col-span-2" error={errors?.size?.message}>
         <Input
           {...control.register(`variants.${index}.size` as const)}
           placeholder="50ml"
         />
       </Field>
       <Field
-        label="Price (SLE)"
-        className="col-span-3"
+        label="Sale price (SLE)"
+        className="col-span-2"
         error={errors?.priceSLE?.message as string | undefined}
       >
         <Input
@@ -77,6 +83,19 @@ function VariantRow({
           inputMode="decimal"
           placeholder="250.00"
           {...control.register(`variants.${index}.priceSLE` as const)}
+        />
+      </Field>
+      <Field
+        label="Was (SLE)"
+        className="col-span-2"
+        error={errors?.compareAtPriceSLE?.message as string | undefined}
+      >
+        <Input
+          type="number"
+          step="0.01"
+          inputMode="decimal"
+          placeholder="optional"
+          {...control.register(`variants.${index}.compareAtPriceSLE` as const)}
         />
       </Field>
       <Field
@@ -93,7 +112,7 @@ function VariantRow({
           })}
         />
       </Field>
-      <Field label="SKU" className="col-span-3" error={errors?.sku?.message}>
+      <Field label="SKU" className="col-span-2" error={errors?.sku?.message}>
         <Input
           {...control.register(`variants.${index}.sku` as const)}
           placeholder="optional"

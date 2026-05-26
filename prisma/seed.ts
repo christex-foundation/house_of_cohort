@@ -477,6 +477,22 @@ async function main() {
     prisma.product.count(),
     prisma.productVariant.count(),
   ]);
+  // ── Sale pricing (original price > current price) ─────
+  const saleBySku: { sku: string; compareAtPrice: number }[] = [
+    { sku: "TF-OUDWOOD-50", compareAtPrice: 70000 },
+    { sku: "TF-OUDWOOD-100", compareAtPrice: 115000 },
+    { sku: "CR-ROYALOUD-50", compareAtPrice: 95000 },
+    { sku: "CH-NO5-50", compareAtPrice: 38000 },
+    { sku: "MFK-OUDSATIN-35", compareAtPrice: 48000 },
+    { sku: "ADP-COLONIA-100", compareAtPrice: 42000 },
+  ];
+  for (const row of saleBySku) {
+    await prisma.productVariant.updateMany({
+      where: { sku: row.sku },
+      data: { compareAtPrice: row.compareAtPrice },
+    });
+  }
+
   console.log(
     `Seed complete — ${catCount} categories, ${prodCount} products, ${variantCount} variants.`,
   );
