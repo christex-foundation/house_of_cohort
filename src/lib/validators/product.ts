@@ -1,12 +1,18 @@
 import { z } from "zod";
 
-export const variantInputSchema = z.object({
-  id: z.string().optional(),
-  size: z.string().min(1, "Size is required"),
-  price: z.number().int().positive("Price must be > 0"),
-  stock: z.number().int().min(0, "Stock cannot be negative"),
-  sku: z.string().optional().nullable(),
-});
+export const variantInputSchema = z
+  .object({
+    id: z.string().optional(),
+    size: z.string().min(1, "Size is required"),
+    price: z.number().int().positive("Price must be > 0"),
+    compareAtPrice: z.number().int().positive().optional().nullable(),
+    stock: z.number().int().min(0, "Stock cannot be negative"),
+    sku: z.string().optional().nullable(),
+  })
+  .refine(
+    (v) => v.compareAtPrice == null || v.compareAtPrice > v.price,
+    { message: "Original price must be higher than the sale price", path: ["compareAtPrice"] },
+  );
 
 export const productInputSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),

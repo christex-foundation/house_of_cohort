@@ -5,6 +5,7 @@ import {
   buildProductWhere,
   paginate,
   parseProductSearchParams,
+  PRODUCT_VARIANT_CARD_SELECT,
   sortProducts,
 } from "@/lib/products";
 import { ProductGrid } from "@/components/store/ProductGrid";
@@ -29,7 +30,7 @@ export default async function ProductsPage({
     prisma.product.findMany({
       where,
       include: {
-        variants: { select: { price: true, stock: true } },
+        variants: { select: PRODUCT_VARIANT_CARD_SELECT },
         category: { select: { name: true, slug: true } },
       },
     }),

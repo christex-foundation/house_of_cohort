@@ -5,9 +5,9 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const NAV_LINKS = [
   { href: "/products", label: "Collection" },
+  { href: "/sale", label: "Sale" },
   { href: "/products?category=oud", label: "Oud" },
   { href: "/products?category=floral", label: "Floral" },
-  { href: "/products?category=amber", label: "Amber" },
 ];
 
 export function NavbarShell({

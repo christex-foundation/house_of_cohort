@@ -59,6 +59,7 @@ export async function POST(req: Request) {
         create: data.variants.map((v) => ({
           size: v.size,
           price: v.price,
+          compareAtPrice: v.compareAtPrice ?? null,
           stock: v.stock,
           sku: v.sku ?? null,
         })),

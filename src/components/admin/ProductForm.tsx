@@ -42,8 +42,13 @@ const formSchema = z.object({
         id: z.string().optional(),
         size: z.string().min(1, "Size is required"),
         priceSLE: z.coerce
-          .number({ message: "Enter a price in SLE" })
+          .number({ message: "Enter a sale price in SLE" })
           .positive("Price must be > 0"),
+        compareAtPriceSLE: z.coerce
+          .number()
+          .positive("Original price must be > 0")
+          .optional()
+          .or(z.literal("")),
         stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
         sku: z.string().optional(),
       }),
@@ -67,6 +72,7 @@ export type ProductDefaults = {
     id?: string;
     size: string;
     price: number;
+    compareAtPrice?: number | null;
     stock: number;
     sku?: string | null;
   }[];
@@ -109,6 +115,9 @@ export function ProductForm({
         id: v.id,
         size: v.size,
         priceSLE: (v.price / 100).toString() as unknown as number,
+        compareAtPriceSLE: v.compareAtPrice
+          ? ((v.compareAtPrice / 100).toString() as unknown as number)
+          : ("" as unknown as number),
         stock: v.stock,
         sku: v.sku ?? "",
       })),
@@ -118,7 +127,9 @@ export function ProductForm({
   async function onSubmit(values: ProductFormOutput) {
     setSubmitting(true);
 
-    const payload = {
+    let payload;
+    try {
+      payload = {
       name: values.name,
       slug: values.slug,
       categoryId: values.categoryId,
@@ -126,14 +137,33 @@ export function ProductForm({
       images: values.images,
       isFeatured: values.isFeatured,
       isActive: values.isActive,
-      variants: values.variants.map((v) => ({
-        id: v.id,
-        size: v.size,
-        price: Math.round(v.priceSLE * 100),
-        stock: v.stock,
-        sku: v.sku?.trim() ? v.sku.trim() : null,
-      })),
+      variants: values.variants.map((v) => {
+        const compareRaw = v.compareAtPriceSLE;
+        const compareAtPrice =
+          compareRaw === "" || compareRaw == null || Number.isNaN(Number(compareRaw))
+            ? null
+            : Math.round(Number(compareRaw) * 100);
+        const price = Math.round(v.priceSLE * 100);
+        if (compareAtPrice != null && compareAtPrice <= price) {
+          throw new Error("Original price must be higher than the sale price for each variant");
+        }
+        return {
+          id: v.id,
+          size: v.size,
+          price,
+          compareAtPrice,
+          stock: v.stock,
+          sku: v.sku?.trim() ? v.sku.trim() : null,
+        };
+      }),
     };
+    } catch (err) {
+      setSubmitting(false);
+      toast.error(
+        err instanceof Error ? err.message : "Check variant prices and try again",
+      );
+      return;
+    }
 
     const url = editing
       ? `/api/admin/products/${defaults.id}`

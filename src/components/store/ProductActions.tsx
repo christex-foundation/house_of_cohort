@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { variantIsOnSale } from "@/lib/pricing";
 import { cn, formatSLE } from "@/lib/utils";
 
 type Variant = {
   id: string;
   size: string;
   price: number;
+  compareAtPrice?: number | null;
   stock: number;
 };
 
@@ -95,9 +97,21 @@ export function ProductActions({
   return (
     <div className="space-y-8">
       <div className="flex items-end justify-between gap-6 border-b border-ink/15 pb-5">
-        <p className="font-display text-[2.6rem] font-light leading-none tabular-nums text-ink">
-          {formatSLE(selected.price)}
-        </p>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <p
+            className={cn(
+              "font-display text-[2.6rem] font-light leading-none tabular-nums",
+              variantIsOnSale(selected) ? "text-brand-rose" : "text-ink",
+            )}
+          >
+            {formatSLE(selected.price)}
+          </p>
+          {variantIsOnSale(selected) && selected.compareAtPrice != null && (
+            <p className="font-display text-xl font-light tabular-nums text-ink/45 line-through">
+              {formatSLE(selected.compareAtPrice)}
+            </p>
+          )}
+        </div>
         <p className={cn("text-[10px] uppercase tracking-[0.32em]", tone.color)}>
           {tone.label}
         </p>
@@ -131,11 +145,16 @@ export function ProductActions({
                 </span>
                 <span
                   className={cn(
-                    "text-[9px] uppercase tracking-[0.28em]",
+                    "flex flex-col gap-0.5 text-[9px] uppercase tracking-[0.28em]",
                     active ? "text-parchment/70" : "text-ink/50",
                   )}
                 >
-                  {formatSLE(variant.price)}
+                  <span>{formatSLE(variant.price)}</span>
+                  {variantIsOnSale(variant) && variant.compareAtPrice != null && (
+                    <span className="line-through opacity-70">
+                      {formatSLE(variant.compareAtPrice)}
+                    </span>
+                  )}
                 </span>
               </button>
             );

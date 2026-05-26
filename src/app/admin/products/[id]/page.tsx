@@ -54,6 +54,7 @@ export default async function EditProductPage({
             id: v.id,
             size: v.size,
             price: v.price,
+            compareAtPrice: v.compareAtPrice,
             stock: v.stock,
             sku: v.sku,
           })),

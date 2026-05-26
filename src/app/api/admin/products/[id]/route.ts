@@ -91,6 +91,7 @@ export async function PATCH(
           data: {
             size: v.size,
             price: v.price,
+            compareAtPrice: v.compareAtPrice ?? null,
             stock: v.stock,
             sku: v.sku ?? null,
           },
@@ -101,6 +102,7 @@ export async function PATCH(
             productId: id,
             size: v.size,
             price: v.price,
+            compareAtPrice: v.compareAtPrice ?? null,
             stock: v.stock,
             sku: v.sku ?? null,
           },

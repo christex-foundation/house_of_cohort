@@ -1,6 +1,14 @@
 import type { Prisma } from "@/generated/prisma/client";
 
+import { productIsOnSale, type VariantPricing } from "@/lib/pricing";
+
 export type ProductSort = "newest" | "price_asc" | "price_desc";
+
+export const PRODUCT_VARIANT_CARD_SELECT = {
+  price: true,
+  stock: true,
+  compareAtPrice: true,
+} as const;
 
 export type ProductSearchParams = {
   category?: string;
@@ -83,6 +91,12 @@ export function sortProducts<T extends { variants: { price: number }[]; createdA
   }
   const dir = sort === "price_asc" ? 1 : -1;
   return [...products].sort((a, b) => (minVariantPrice(a.variants) - minVariantPrice(b.variants)) * dir);
+}
+
+export function filterOnSaleProducts<T extends { variants: VariantPricing[] }>(
+  products: T[],
+): T[] {
+  return products.filter((p) => productIsOnSale(p.variants));
 }
 
 export function paginate<T>(items: T[], page: number, pageSize = PRODUCT_PAGE_SIZE) {
